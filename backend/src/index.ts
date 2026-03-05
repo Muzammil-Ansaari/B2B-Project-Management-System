@@ -3,7 +3,9 @@ import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import { config } from "./config/app.config";
 import session from "cookie-session";
-import { log } from "console";
+import connectDatabase from "./config/database.config";
+import { HTTPSTATUS } from "./config/http.config";
+import { errorHandler } from "./middlewares/errorHandler.middleware";
 
 const app = express();
 
@@ -32,12 +34,16 @@ app.use(
 );
 
 app.get("/", (req: Request, res: Response, next: NextFunction) => {
-  res.status(200).json({
+  res.status(HTTPSTATUS.OK).json({
     message: "Hello there",
   });
 });
 
+app.use(errorHandler);
 
 app.listen(config.PORT, async () => {
-    console.log(`The Server is listening on the Port ${config.PORT} in ${config.NODE_ENV}`)
-})
+  console.log(
+    `The Server is listening on the Port ${config.PORT} in ${config.NODE_ENV}`,
+  );
+  await connectDatabase();
+});
